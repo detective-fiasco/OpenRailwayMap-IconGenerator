@@ -6,17 +6,22 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 import svgwrite
+from r_bar import BAR_HEIGHT, BAR_OVERLAP_Y, BAR_SHIFT_X, add_r_bar
 
 
-def create_svg(text, output_path, font_path="arial-bold.ttf", *, pruhy=False):
+def create_svg(text, output_path, font_path="arial-bold.ttf", *, pruhy=False, r_bar=False):
 
-    SVG_SIZE = 21, 14
+    SIGN_SIZE = 21, 14
     BORDER_SIZE = 0.8
     BAR_WIDTH = 3 if pruhy else BORDER_SIZE
     FONT_SIZE = 13
 
     if pruhy and len(text) > 2:
         FONT_SIZE = 10
+
+    pad_x = BAR_SHIFT_X if r_bar else 0
+    sign_y = (BAR_HEIGHT - BAR_OVERLAP_Y) if r_bar else 0
+    SVG_SIZE = (SIGN_SIZE[0] + 2 * pad_x, SIGN_SIZE[1] + sign_y)
 
     font = TTFont(font_path)
     glyph_set = font.getGlyphSet()
@@ -27,19 +32,19 @@ def create_svg(text, output_path, font_path="arial-bold.ttf", *, pruhy=False):
 
     # Draw Background
     dwg.add(dwg.rect(
-        insert=(0, 0),
-        size=SVG_SIZE,
+        insert=(pad_x, sign_y),
+        size=SIGN_SIZE,
         fill="black"
     ))
     dwg.add(dwg.rect(
-        insert=(BAR_WIDTH, BORDER_SIZE),
-        size=(SVG_SIZE[0]-2*BAR_WIDTH, SVG_SIZE[1]-2*BORDER_SIZE),
+        insert=(pad_x + BAR_WIDTH, sign_y + BORDER_SIZE),
+        size=(SIGN_SIZE[0]-2*BAR_WIDTH, SIGN_SIZE[1]-2*BORDER_SIZE),
         fill="white"
     ))
 
     if pruhy:
-        for x in [BAR_WIDTH / 2, SVG_SIZE[0] - BAR_WIDTH / 2]:
-            for y in [SVG_SIZE[1] / 4 * i for i in range(1, 4)]:
+        for x in [pad_x + BAR_WIDTH / 2, pad_x + SIGN_SIZE[0] - BAR_WIDTH / 2]:
+            for y in [sign_y + SIGN_SIZE[1] / 4 * i for i in range(1, 4)]:
                 dwg.add(dwg.circle(
                     center=(x, y),
                     r=BAR_WIDTH / 3,
@@ -81,11 +86,11 @@ def create_svg(text, output_path, font_path="arial-bold.ttf", *, pruhy=False):
     total_width_scaled = (total_ink_width + spacing_total) * scale
 
     # Horizontal center
-    current_x = (SVG_SIZE[0] - total_width_scaled) / 2
+    current_x = pad_x + (SIGN_SIZE[0] - total_width_scaled) / 2
 
     # Vertical center: Using 0.35 * ascent is a good baseline for most fonts
     ascent = font["hhea"].ascent * scale
-    y_baseline = (SVG_SIZE[1] / 2) + (ascent * 0.38)
+    y_baseline = sign_y + (SIGN_SIZE[1] / 2) + (ascent * 0.38)
 
     group = dwg.g(fill="black")
 
@@ -108,6 +113,10 @@ def create_svg(text, output_path, font_path="arial-bold.ttf", *, pruhy=False):
         current_x += (item['tight_width'] + LETTER_SPACING) * scale
 
     dwg.add(group)
+
+    if r_bar:
+        add_r_bar(dwg, offset_x=pad_x + BAR_SHIFT_X, offset_y=0, border=BORDER_SIZE)
+
     dwg.save()
 
 
@@ -122,3 +131,8 @@ if __name__ == "__main__":
     for i in range(10, 161, 5):
         create_svg(str(i), f"out/rychlostnik/N_s_pruhy/{{{i}}}.svg", pruhy=True)
     create_svg("?", "out/rychlostnik/N_s_pruhy/unknown.svg", pruhy=True)
+
+    os.makedirs("out/rychlostnik/R", exist_ok=True)
+    for i in range(10, 161, 5):
+        create_svg(str(i), f"out/rychlostnik/R/{{{i}}}.svg", r_bar=True)
+    create_svg("?", "out/rychlostnik/R/unknown.svg", r_bar=True)
