@@ -34,7 +34,7 @@ def create_svg(text, output_path, font_path="arial-bold.ttf"):
 
     dwg.add(dwg.path(
         d=path_data,
-        fill="#f4da6f",
+        fill="rgb(96.078431%, 85.882353%, 0%)",
         stroke="black",
         stroke_width=BORDER_SIZE,
         stroke_linejoin="round"

@@ -125,9 +125,9 @@ def create_svg(text, output_path, font_path="arial-bold.ttf", *, background="whi
     dwg.save()
 
 
-YELLOW = "#f4da6f"
+YELLOW = "rgb(96.078431%, 85.882353%, 0%)"
 WHITE = "white"
-RED = "#d9283b"
+RED = "rgb(85.098039%, 15.686275%, 23.137255%)"
 
 if __name__ == "__main__":
 
