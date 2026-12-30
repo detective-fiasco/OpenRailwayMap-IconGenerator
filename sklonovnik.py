@@ -15,7 +15,7 @@ def create_svg(text, output_path, direction, font_path="arial-bold.ttf"):
     WIDTH, HEIGHT = 14.0, round(14.0 * 500 / 450, 2)  # 14 x 15.56 (450:500)
     BORDER = 0.8
     SHOULDER_Y = 8.85  # ~57% down from top for upward arrow
-    FONT_SIZE = 6.2
+    FONT_SIZE = 8.0
 
     font = TTFont(font_path)
     glyph_set = font.getGlyphSet()
@@ -31,8 +31,8 @@ def create_svg(text, output_path, direction, font_path="arial-bold.ttf"):
         fill="black",
     ))
 
-    # Position the number near the shoulder line (matching the real Czech sklonovnik)
-    base_center_y = 8.45
+    # Position the number to fill the wide white area for map legibility
+    base_center_y = 9.9
 
     if direction == "up":
         points = [
